@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="checkout-container">
+    <div class="checkout-card">
+        <div class="success-icon">🎉</div>
+        <h1 style="margin-bottom: 1rem; color: var(--primary-color); font-size: 2.5rem; font-weight: 800;">Order Placed!
+        </h1>
+        <p class="text-light" style="font-size: 1.1rem; margin-bottom: 2.5rem; line-height: 1.6;">
+            Thank you for shopping with FreshMarket.<br>Your order has been received and is being processed.
+        </p>
+        <div style="display: flex; gap: 1rem; justify-content: center;">
+            <a href="{{ url_for('profile') }}" class="btn btn-secondary">View Order</a>
+            <a href="{{ url_for('index') }}" class="btn">Continue Shopping</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

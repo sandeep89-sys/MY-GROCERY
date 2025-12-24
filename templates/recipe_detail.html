@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="animate-fade-up">
+
+    <div class="product-detail-container" style="max-width: 1000px;">
+
+        <!-- Hero Section -->
+        <div class="product-image-container" style="height: 400px; position: relative; margin-bottom: 3rem;">
+            <img src="{{ recipe.image_url }}" alt="{{ recipe.title }}"
+                style="width: 100%; height: 100%; object-fit: cover;">
+            <div
+                style="position: absolute; bottom: 0; left: 0; right: 0; padding: 2rem; background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);">
+                <span class="product-category" style="color: var(--accent-color);">{{ recipe.difficulty }}
+                    DIFFICULTY</span>
+                <h1 class="product-title-large" style="margin-bottom: 0.5rem; font-size: 2.5rem;">{{ recipe.title }}
+                </h1>
+                <div style="display: flex; gap: 1rem; color: var(--text-light);">
+                    <span>⏱ {{ recipe.cooking_time }} mins</span>
+                    <span>•</span>
+                    <span>🔥 {{ recipe.calories }} kcal</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="product-detail-grid" style="gap: 4rem;">
+
+            <!-- Ingredients Column -->
+            <div>
+                <h2 class="section-title" style="font-size: 1.5rem; margin-bottom: 1.5rem;">Shopping List</h2>
+
+                <form action="{{ url_for('shop_recipe', recipe_id=recipe.id) }}" method="POST">
+                    <div
+                        style="background: var(--card-bg); border-radius: 16px; padding: 1.5rem; border: 1px solid var(--card-border);">
+                        {% for item in recipe.items %}
+                        <div
+                            style="display: flex; align-items: center; justify-content: space-between; padding: 0.8rem 0; border-bottom: 1px solid var(--card-border);">
+                            <div style="display: flex; align-items: center; gap: 1rem;">
+                                <img src="{{ item.product.image_url }}"
+                                    style="width: 40px; height: 40px; border-radius: 8px; object-fit: cover;">
+                                <div>
+                                    <div style="font-weight: 600;">{{ item.product.name }}</div>
+                                    <div style="font-size: 0.85rem; color: var(--text-light);">{{ item.quantity }}x
+                                        needed {% if item.note %}({{ item.note }}){% endif %}</div>
+                                </div>
+                            </div>
+
+                            {% if item.product_id in cart_product_ids %}
+                            <span style="color: var(--primary-color); font-size: 1.2rem;">✓</span>
+                            {% else %}
+                            <span
+                                style="width: 20px; height: 20px; border: 2px solid var(--border-color); border-radius: 50%;"></span>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <button type="submit" class="btn w-full"
+                        style="margin-top: 1.5rem; font-size: 1.1rem; padding: 1rem;">
+                        Add All to Cart
+                    </button>
+                    <p style="text-align: center; color: var(--text-light); font-size: 0.85rem; margin-top: 0.5rem;">
+                        Items already in your cart will be skipped.
+                    </p>
+                </form>
+            </div>
+
+            <!-- Instructions Column -->
+            <div>
+                <h2 class="section-title" style="font-size: 1.5rem; margin-bottom: 1.5rem;">Instructions</h2>
+                <div style="line-height: 1.8; color: var(--text-color);">
+                    {% for step in recipe.instructions.split('\n') %}
+                    {% if step.strip() %}
+                    <div style="margin-bottom: 1.5rem; display: flex; gap: 1rem;">
+                        <div style="min-width: 24px; color: var(--accent-color); font-weight: bold;"></div>
+                        <p style="margin: 0;">{{ step }}</p>
+                    </div>
+                    {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

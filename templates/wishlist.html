@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container">
+    <div style="margin-bottom: 2rem;">
+        <h1>❤️ My Wishlist</h1>
+        <p style="color: var(--text-light);">Products you've saved for later.</p>
+    </div>
+
+    {% if products %}
+    <div class="product-grid">
+        {% for product in products %}
+        <div class="product-card" id="wishlist-item-{{ product.id }}">
+            <div class="product-image-wrapper">
+                <a href="{{ url_for('product_detail', product_id=product.id) }}">
+                    <img src="{{ product.image_url }}" class="product-image"
+                        onerror="this.src='https://via.placeholder.com/300x200.png?text=No+Image'"
+                        alt="{{ product.name }}">
+                </a>
+            </div>
+            <div class="product-details">
+                <div class="product-category">{{ product.category }}</div>
+                <h3 class="product-title">
+                    <a href="{{ url_for('product_detail', product_id=product.id) }}"
+                        style="text-decoration: none; color: inherit;">{{ product.name }}</a>
+                </h3>
+                <div class="product-price">₹{{ "%.2f"|format(product.price) }}</div>
+
+                <div class="product-actions" style="margin-top: 1rem;">
+                    <button onclick="addToCart({{ product.id }})" class="btn w-full">Move to Cart</button>
+                    <button onclick="removeFromWishlist({{ product.id }})" class="btn btn-secondary btn-icon"
+                        title="Remove">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="3 6 5 6 21 6"></polyline>
+                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2">
+                            </path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div style="text-align: center; padding: 4rem 2rem;">
+        <div style="font-size: 4rem; margin-bottom: 1.5rem; opacity: 0.5;">❤️</div>
+        <h2>Your wishlist is empty</h2>
+        <p style="color: var(--text-light); margin-bottom: 2rem;">Save items you want to buy later!</p>
+        <a href="{{ url_for('index') }}" class="btn">Start Browsing</a>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+    function removeFromWishlist(productId) {
+        if (!confirm('Remove this item from your wishlist?')) return;
+
+        fetch(`/wishlist/remove/${productId}`)
+            .then(res => res.json())
+            .then(data => {
+                if (data.status === 'ok') {
+                    document.getElementById(`wishlist-item-${productId}`).remove();
+                    showToast('Removed from wishlist');
+
+                    // Reload if empty to show empty state
+                    if (document.querySelectorAll('.product-card').length === 0) {
+                        location.reload();
+                    }
+                }
+            })
+            .catch(err => console.error(err));
+    }
+</script>
+{% endblock %}

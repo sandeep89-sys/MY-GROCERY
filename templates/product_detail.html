@@ -1,0 +1,268 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="product-detail-container">
+    <div class="product-detail-grid">
+        <div class="product-image-container">
+            <img src="{{ product.image_url }}" alt="{{ product.name }}" class="detail-image"
+                onerror="this.src='https://via.placeholder.com/400x400.png?text=No+Image'">
+        </div>
+        <div class="product-info-container">
+            <div class="product-category">{{ product.category }}</div>
+            <h1 class="product-title-large">{{ product.name }}</h1>
+            <div class="product-rating">
+                {% if avg_rating %}
+                <span class="stars text-accent">★ {{ "%.1f"|format(avg_rating) }}</span>
+                <span class="review-count text-light">({{ reviews|length }} reviews)</span>
+                {% else %}
+                <span class="no-rating text-light">No ratings yet</span>
+                {% endif %}
+            </div>
+            <div class="product-price-large">₹{{ "%.2f"|format(product.price) }}</div>
+
+            <div class="stock-status {% if product.stock > 0 %}in-stock{% else %}out-of-stock{% endif %}">
+                {% if product.stock > 0 %}
+                In Stock ({{ product.stock }} available)
+                {% else %}
+                Out of Stock
+                {% endif %}
+            </div>
+
+            <p class="product-description">
+                {{ product.description or 'No description available.' }}
+            </p>
+
+            <div class="action-buttons">
+                {% if product.stock > 0 %}
+                <button onclick="addToCart({{ product.id }}, this)" class="btn btn-lg">Add to Cart</button>
+                {% else %}
+                <button disabled class="btn btn-secondary btn-lg">Out of Stock</button>
+                {% endif %}
+                <button onclick="addToWishlist({{ product.id }})" class="btn btn-outline btn-lg">Add to
+                    Wishlist</button>
+                <button onclick="addToCompare({{ product.id }})" class="btn btn-outline btn-lg"
+                    title="Compare with other products">
+                    Compare ⚖️
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="related-products">
+        <h2 class="section-title">Related Products</h2>
+        <div class="product-grid">
+            {% for related in related_products %}
+            <div class="product-card">
+                <div class="product-image-wrapper">
+                    <a href="{{ url_for('product_detail', product_id=related.id) }}">
+                        <img src="{{ related.image_url }}" alt="{{ related.name }}" class="product-image"
+                            onerror="this.src='https://via.placeholder.com/300x200.png?text=No+Image'">
+                    </a>
+                </div>
+                <div class="product-details">
+                    <div class="product-category">{{ related.category }}</div>
+                    <h3 class="product-title">
+                        <a href="{{ url_for('product_detail', product_id=related.id) }}"
+                            style="text-decoration: none; color: inherit;">{{ related.name }}</a>
+                    </h3>
+                    <div class="product-price">₹{{ "%.2f"|format(related.price) }}</div>
+                    <div class="product-actions">
+                        <a href="{{ url_for('product_detail', product_id=related.id) }}" class="btn w-full">View
+                            Details</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="reviews-section">
+        <h2 class="section-title">Customer Reviews</h2>
+        {% if current_user.is_authenticated %}
+        <form action="{{ url_for('add_review', product_id=product.id) }}" method="POST" class="review-form">
+            <h3 class="mt-0">Write a Review</h3>
+            <div class="form-group">
+                <label>Rating</label>
+                <select name="rating" required class="form-control">
+                    <option value="5">5 Stars - Excellent</option>
+                    <option value="4">4 Stars - Good</option>
+                    <option value="3">3 Stars - Average</option>
+                    <option value="2">2 Stars - Poor</option>
+                    <option value="1">1 Star - Terrible</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Comment</label>
+                <textarea name="comment" rows="3" required class="form-control"
+                    placeholder="Share your thoughts..."></textarea>
+            </div>
+            <button type="submit" class="btn">Submit Review</button>
+        </form>
+        {% else %}
+        <div class="review-form text-center">
+            <p style="margin: 0;">Please <a href="{{ url_for('login') }}"
+                    style="color: var(--primary-color); font-weight: 600;">login</a> to leave a review.</p>
+        </div>
+        {% endif %}
+
+        <div class="reviews-list">
+            {% if reviews %}
+            {% for review in reviews %}
+            <div class="review-card">
+                <div class="review-header">
+                    <div class="review-header-content">
+                        <div class="review-avatar">
+                            {{ review.user.username[0].upper() }}
+                        </div>
+                        <div>
+                            <div class="review-user">{{ review.user.username }}</div>
+                            <div class="review-date">{{ review.created_at.strftime('%B %d, %Y') }}</div>
+                        </div>
+                    </div>
+                    <div class="review-rating">
+                        {% for i in range(review.rating) %}★{% endfor %}
+                        {% for i in range(5 - review.rating) %}<span style="color: #d1d5db;">★</span>{% endfor %}
+                    </div>
+                </div>
+                <p class="review-comment" style="color: var(--text-color); line-height: 1.6;">{{ review.comment }}</p>
+                <div class="review-footer"
+                    style="margin-top: 1rem; border-top: 1px solid var(--border-color); padding-top: 0.5rem; display: flex; align-items: center; justify-content: flex-end;">
+                    <span style="color: var(--text-light); font-size: 0.85rem; margin-right: 0.5rem;">Was this
+                        helpful?</span>
+                    <button onclick="voteReview({{ review.id }}, this)" class="btn btn-outline"
+                        style="padding: 0.25rem 0.75rem; font-size: 0.85rem;">
+                        👍 <span class="helpful-count">{{ review.helpful_count }}</span>
+                    </button>
+                </div>
+            </div>
+            {% endfor %}
+            {% else %}
+            <p class="text-light text-center" style="padding: 2rem;">No reviews yet. Be the first to
+                review this product!</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Q&A Section -->
+    <div class="qa-section" style="margin-top: 3rem;">
+        <h2 class="section-title">Questions & Answers</h2>
+
+        {% if current_user.is_authenticated %}
+        <form action="{{ url_for('ask_question', product_id=product.id) }}" method="POST" class="qa-form"
+            style="margin-bottom: 2rem;">
+            <div class="form-group">
+                <label>Have a question?</label>
+                <div style="display: flex; gap: 1rem;">
+                    <input type="text" name="question" class="form-control" placeholder="Ask about this product..."
+                        required style="flex: 1;">
+                    <button type="submit" class="btn">Ask</button>
+                </div>
+            </div>
+        </form>
+        {% else %}
+        <p class="text-light">Please <a href="{{ url_for('login') }}">login</a> to ask questions.</p>
+        {% endif %}
+
+        <div class="qa-list">
+            {% if questions %}
+            {% for question in questions %}
+            <div class="qa-item"
+                style="background: var(--card-bg); padding: 1.5rem; border-radius: 8px; margin-bottom: 1rem; border: 1px solid var(--border-color);">
+                <div class="question-header">
+                    <strong style="font-size: 1.1rem;">Q: {{ question.question }}</strong>
+                    <div style="font-size: 0.85rem; color: var(--text-light); margin-top: 0.25rem;">
+                        Asked by {{ question.user.username }} on {{ question.created_at.strftime('%Y-%m-%d') }}
+                    </div>
+                </div>
+
+                <div class="answers-list"
+                    style="margin-top: 1rem; margin-left: 1rem; padding-left: 1rem; border-left: 2px solid var(--border-color);">
+                    {% if question.answers %}
+                    {% for answer in question.answers %}
+                    <div class="answer-item" style="margin-bottom: 0.75rem;">
+                        <div style="font-weight: 500;">A: {{ answer.answer }}</div>
+                        <div style="font-size: 0.8rem; color: var(--text-light);">
+                            By {% if answer.user.is_admin %}<span class="badge badge-primary"
+                                style="background: var(--primary-color); color: white; padding: 2px 6px; border-radius: 4px; font-size: 0.7em;">Admin</span>{%
+                            endif %} {{ answer.user.username }}
+                        </div>
+                    </div>
+                    {% endfor %}
+                    {% else %}
+                    <div style="font-style: italic; color: var(--text-light); font-size: 0.9rem;">No answers yet.</div>
+                    {% endif %}
+
+                    {% if current_user.is_authenticated %}
+                    <button class="btn btn-small btn-outline" onclick="toggleAnswerForm({{ question.id }})"
+                        style="margin-top: 0.5rem; font-size: 0.8rem;">Answer this</button>
+                    <form id="answer-form-{{ question.id }}"
+                        action="{{ url_for('answer_question', question_id=question.id) }}" method="POST"
+                        style="display: none; margin-top: 0.5rem;">
+                        <div style="display: flex; gap: 0.5rem;">
+                            <input type="text" name="answer" class="form-control" placeholder="Your answer..." required
+                                style="padding: 0.5rem;">
+                            <button type="submit" class="btn btn-small">Submit</button>
+                        </div>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+            {% else %}
+            <p class="text-light">No questions asked yet.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+    function addToWishlist(productId) {
+        fetch(`/wishlist/add/${productId}`)
+            .then(response => {
+                if (response.redirected) {
+                    window.location.href = response.url;
+                    return;
+                }
+                return response.json();
+            })
+            .then(data => {
+                if (data && data.status === 'ok') {
+                    showToast('Added to wishlist!', 'success');
+                } else if (data && data.status === 'exists') {
+                    showToast('Already in wishlist!', 'info');
+                }
+            })
+            .catch(err => console.error(err));
+    }
+
+    function voteReview(reviewId, btn) {
+        fetch(`/review/${reviewId}/vote`, {
+            method: 'POST',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
+            .then(res => res.json())
+            .then(data => {
+                if (data.status === 'ok') {
+                    btn.querySelector('.helpful-count').textContent = data.helpful_count;
+                    btn.style.background = 'var(--primary-color)'; // Simple visual feedback
+                    btn.style.color = 'white';
+                    showToast('Thanks for voting!', 'success');
+                } else if (data.message) {
+                    showToast(data.message, 'info');
+                }
+            })
+            .catch(err => console.error(err));
+    }
+
+    function toggleAnswerForm(questionId) {
+        const form = document.getElementById(`answer-form-${questionId}`);
+        if (form.style.display === 'none') {
+            form.style.display = 'block';
+        } else {
+            form.style.display = 'none';
+        }
+    }
+</script>
+{% endblock %}

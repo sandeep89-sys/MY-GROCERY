@@ -1,0 +1,70 @@
+/* Status Badges */
+.status-badge {
+    display: inline-block;
+    padding: 0.25rem 0.75rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.status-badge.pending {
+    background-color: #fef3c7;
+    color: #d97706;
+}
+
+.status-badge.processing {
+    background-color: #e0f2fe;
+    color: #0284c7;
+}
+
+.status-badge.shipped {
+    background-color: #dbeafe;
+    color: #2563eb;
+}
+
+.status-badge.delivered {
+    background-color: #dcfce7;
+    color: #16a34a;
+}
+
+.status-badge.cancelled {
+    background-color: #fee2e2;
+    color: #dc2626;
+}
+
+.order-status-badge {
+    display: inline-block;
+    padding: 0.5rem 1rem;
+    border-radius: 999px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.order-status-badge.pending {
+    background-color: #fef3c7;
+    color: #d97706;
+}
+
+.order-status-badge.processing {
+    background-color: #e0f2fe;
+    color: #0284c7;
+}
+
+.order-status-badge.shipped {
+    background-color: #dbeafe;
+    color: #2563eb;
+}
+
+.order-status-badge.delivered {
+    background-color: #dcfce7;
+    color: #16a34a;
+}
+
+.order-status-badge.cancelled {
+    background-color: #fee2e2;
+    color: #dc2626;
+}

@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="animate-fade-up">
+
+    <div class="hero-banner" style="padding: 3rem 2rem; margin-bottom: 2rem;">
+        <div class="hero-content">
+            <h1>SanDeep's AI Chef</h1>
+            <p>Shop entire chef-curated recipes with a single click.</p>
+        </div>
+    </div>
+
+    <div class="product-grid" style="grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));">
+        {% for r in recipes %}
+        <div class="product-card">
+            <div class="product-image-wrapper" style="height: 200px;">
+                <a href="{{ url_for('recipe_detail', recipe_id=r.id) }}">
+                    <img src="{{ r.image_url }}" class="product-image" alt="{{ r.title }}">
+                </a>
+            </div>
+            <div class="product-details">
+                <div style="display: flex; gap: 0.5rem; margin-bottom: 0.5rem;">
+                    <span class="badge"
+                        style="background: rgba(255,255,255,0.1); padding: 2px 8px; border-radius: 4px; font-size: 0.8rem;">⏱
+                        {{ r.cooking_time }} min</span>
+                    <span class="badge"
+                        style="background: rgba(255,255,255,0.1); padding: 2px 8px; border-radius: 4px; font-size: 0.8rem;">🔥
+                        {{ r.calories }} kcal</span>
+                </div>
+
+                <h3 class="product-title">
+                    <a href="{{ url_for('recipe_detail', recipe_id=r.id) }}"
+                        style="text-decoration: none; color: inherit;">
+                        {{ r.title }}
+                    </a>
+                </h3>
+
+                <p
+                    style="color: var(--text-light); font-size: 0.9rem; margin-bottom: 1.5rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
+                    {{ r.description }}
+                </p>
+
+                <div class="product-actions" style="margin-top: auto;">
+                    <a href="{{ url_for('recipe_detail', recipe_id=r.id) }}" class="btn w-full">View Recipe</a>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div style="text-align: center; grid-column: 1/-1; padding: 4rem;">
+            <h3>No recipes found.</h3>
+            <p>Our chef is currently out shopping!</p>
+        </div>
+        {% endfor %}
+    </div>
+
+</div>
+
+{% endblock %}

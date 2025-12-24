@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="hero-banner">
+    <div class="hero-content">
+        <h1>Fresh Groceries Delivered</h1>
+        <p>Farm fresh vegetables, fruits, and daily essentials delivered right to your doorstep within minutes.</p>
+        <a href="#products" class="btn">Shop Now</a>
+    </div>
+</div>
+
+<div class="main-container" style="margin-top: 2rem;">
+
+    <!-- Flash Sales Section -->
+
+
+    <!-- Main Content -->
+    <main class="products-main">
+        <div id="products" class="product-grid">
+            {% for p in products %}
+            <div class="product-card animate-fade-up" style="animation-delay: {{ (loop.index0 % 10) * 0.1 }}s">
+                <div class="product-image-wrapper">
+                    <a href="{{ url_for('product_detail', product_id=p.id) }}">
+                        <img src="{{ p.image_url }}" class="product-image"
+                            onerror="this.src='https://via.placeholder.com/300x200.png?text=No+Image'"
+                            alt="{{ p.name }}">
+                    </a>
+                </div>
+                <div class="product-details">
+                    <div class="product-category">
+                        {{ p.category }}
+                    </div>
+                    {% if p.stock and p.stock < 5 %} <div class="stock-low">Only {{ p.stock }} left!
+                </div>
+                {% endif %}
+                <h3 class="product-title">
+                    <a href="{{ url_for('product_detail', product_id=p.id) }}"
+                        style="text-decoration: none; color: inherit;">{{ p.name }}</a>
+                </h3>
+                <div class="product-price">₹{{ p.price }}</div>
+
+                <div class="product-actions">
+                    <button onclick="addToCart({{ p.id }})" class="btn w-full">Add to Cart</button>
+                    <button
+                        onclick="openQuickView({{ p.id }}, '{{ p.name }}', '{{ p.price }}', '{{ p.category }}', '{{ p.image_url }}', '{{ p.description|replace('\n', ' ')|replace("'", "\\'") }}')"
+                        class="btn btn-secondary btn-icon" title="Quick View">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                            <circle cx="12" cy="12" r="3"></circle>
+                        </svg>
+                    </button>
+                    <button onclick="addToWishlist({{ p.id }})" class="btn btn-secondary btn-icon"
+                        title="Add to Wishlist">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path
+                                d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z">
+                            </path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+</div>
+</main>
+
+</div>
+
+<!-- Quick View Modal -->
+<div id="quickViewModal" class="modal">
+    <div class="modal-content quick-view-content">
+        <span class="close-modal" onclick="closeQuickView()">&times;</span>
+        <div class="quick-view-image-container">
+            <img id="qvImage" src="" class="quick-view-image">
+        </div>
+        <div class="quick-view-details">
+            <div id="qvCategory" class="product-category"></div>
+            <h2 id="qvName" class="quick-view-title"></h2>
+            <div id="qvPrice" class="product-price"></div>
+            <p id="qvDescription" class="quick-view-description"></p>
+            <div class="mt-auto">
+                <button id="qvAddToCart" class="btn w-full">Add to Cart</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function openQuickView(id, name, price, category, image, description) {
+        document.getElementById('qvImage').src = image;
+        document.getElementById('qvName').innerText = name;
+        document.getElementById('qvPrice').innerText = '₹' + price;
+        document.getElementById('qvCategory').innerText = category;
+        document.getElementById('qvDescription').innerText = description;
+        document.getElementById('qvAddToCart').onclick = function () { addToCart(id); };
+
+        const modal = document.getElementById('quickViewModal');
+        modal.style.display = "flex";
+    }
+
+    function closeQuickView() {
+        document.getElementById('quickViewModal').style.display = "none";
+    }
+
+    window.onclick = function (event) {
+        const modal = document.getElementById('quickViewModal');
+        if (event.target == modal) {
+            modal.style.display = "none";
+        }
+    }
+
+    function addToWishlist(productId) {
+        fetch(`/wishlist/add/${productId}`)
+            .then(response => {
+                if (response.redirected) {
+                    window.location.href = response.url;
+                    return;
+                }
+                return response.json();
+            })
+            .then(data => {
+                if (data && data.status === 'ok') {
+                    showToast('Added to wishlist!', 'success');
+                } else if (data && data.status === 'exists') {
+                    showToast('Already in wishlist!', 'info');
+                }
+            })
+            .catch(err => console.error(err));
+    }
+</script>
+
+{% endblock %}

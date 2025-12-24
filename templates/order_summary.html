@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container">
+    <div style="margin-bottom: 2rem;">
+        <a href="{{ url_for('my_orders') }}" style="text-decoration: none; color: var(--text-light);">&larr; Back to
+            Orders</a>
+        <h1>Order #{{ order.id }} Summary</h1>
+        <p>Placed on {{ order.created_at.strftime('%B %d, %Y at %I:%M %p') }}</p>
+    </div>
+
+    <div class="order-summary-card">
+        <div class="summary-section">
+            <h3 style="border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem; margin-bottom: 1rem;">Items
+                Ordered</h3>
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Price</th>
+                        <th>Qty</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in order.items %}
+                    <tr>
+                        <td>{{ item.product.name }}</td>
+                        <td>₹{{ "%.2f"|format(item.price) }}</td>
+                        <td>{{ item.quantity }}</td>
+                        <td>₹{{ "%.2f"|format(item.price * item.quantity) }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="summary-section" style="margin-top: 2rem;">
+            <h3 style="border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem; margin-bottom: 1rem;">Order
+                Totals</h3>
+            <div style="display: flex; justify-content: flex-end;">
+                <div style="width: 300px;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                        <span>Total:</span>
+                        <span style="font-weight: 700; font-size: 1.2rem;">₹{{ "%.2f"|format(order.total) }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="summary-section" style="margin-top: 2rem;">
+            <h3 style="border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem; margin-bottom: 1rem;">Order
+                Status</h3>
+            <div>
+                Current Status:
+                <span
+                    style="padding: 0.25rem 0.75rem; border-radius: 20px; background: var(--bg-color); font-weight: 600;">
+                    {{ order.status }}
+                </span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .order-summary-card {
+        background: white;
+        padding: 2rem;
+        border-radius: 12px;
+        border: 1px solid var(--border-color);
+    }
+
+    [data-theme="dark"] .order-summary-card {
+        background: var(--bg-secondary);
+    }
+</style>
+{% endblock %}

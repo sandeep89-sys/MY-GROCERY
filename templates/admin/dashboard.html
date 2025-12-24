@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="admin-dashboard">
+    <h1>Admin Dashboard</h1>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <h3>Products</h3>
+            <p class="stat-number">{{ products_count }}</p>
+            <a href="{{ url_for('admin_products') }}" class="btn btn-small">Manage</a>
+        </div>
+        <div class="stat-card">
+            <h3>Orders</h3>
+            <p class="stat-number">{{ orders_count }}</p>
+        </div>
+        <div class="stat-card">
+            <h3>Users</h3>
+            <p class="stat-number">{{ users_count }}</p>
+        </div>
+    </div>
+
+    <div class="charts-container" style="margin-top: 3rem; margin-bottom: 3rem;">
+        <div class="chart-card"
+            style="background: white; padding: 2rem; border-radius: 12px; border: 1px solid var(--border-color);">
+            <h2>Sales Distribution by Category</h2>
+            <div style="height: 300px;">
+                <canvas id="categoryChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="recent-orders">
+        <h2>Recent Orders</h2>
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Order ID</th>
+                    <th>User</th>
+                    <th>Total</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in recent_orders %}
+                <tr>
+                    <td>#{{ order.id }}</td>
+                    <td>{{ order.user_id }}</td>
+                    <td>${{ "%.2f"|format(order.total) }}</td>
+                    <td><span class="status-badge {{ order.status|lower }}">{{ order.status }}</span></td>
+                    <td>{{ order.created_at.strftime('%Y-%m-%d') }}</td>
+                    <td><a href="{{ url_for('order_summary', order_id=order.id) }}" class="btn btn-small">View</a></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const ctx = document.getElementById('categoryChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: {{ category_labels | tojson }},
+        datasets: [{
+            label: 'Products Count',
+            data: {{ category_data | tojson }},
+        backgroundColor: [
+            '#3b82f6', '#ef4444', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899'
+        ],
+        borderWidth: 1
+            }]
+        },
+        options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                position: 'right',
+            }
+        }
+    }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>SANDEEP FRESHMART</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="/static/status.css">
+    <link rel="stylesheet" href="/static/dark-mode.css">
+    <link rel="stylesheet" href="/static/modal.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="view-transition" content="same-origin" />
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <div class="nav-brand">
+            <a href="{{ url_for('index') }}">SANDEEP FRESHMART</a>
+        </div>
+
+        <div class="nav-search" style="display: flex; align-items: center; position: relative;">
+            <input type="text" id="searchInput" placeholder="Search or say 'Add apple'..." autocomplete="off">
+            <button id="voiceBtn" class="btn-icon"
+                style="position: absolute; right: 8px; background: transparent; border: none; color: var(--text-light); cursor: pointer;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+                    <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                    <line x1="12" y1="19" x2="12" y2="23"></line>
+                    <line x1="8" y1="23" x2="16" y2="23"></line>
+                </svg>
+            </button>
+            <div id="searchSuggestions" class="search-suggestions"></div>
+        </div>
+
+        <div class="nav-links">
+            <a href="{{ url_for('index') }}">Home</a>
+            <a href="{{ url_for('flash_sales') }}">⚡ Deals</a>
+            <a href="{{ url_for('recipes') }}">👨‍🍳 AI Chef</a>
+            <a href="{{ url_for('compare_page') }}">⚖️ Compare</a>
+            {% if current_user.is_authenticated %}
+            <a href="{{ url_for('daily_spin') }}" title="Daily Spin">🎡</a>
+            <a href="{{ url_for('notifications') }}" style="position: relative; margin-right: 15px;"
+                title="Notifications">
+                🔔
+                {% if unread_notifications_count > 0 %}
+                <span
+                    style="position: absolute; top: -5px; right: -10px; background: red; color: white; border-radius: 50%; padding: 2px 6px; font-size: 0.7em;">
+                    {{ unread_notifications_count }}
+                </span>
+                {% endif %}
+            </a>
+            {% if current_user.is_admin %}
+            <a href="{{ url_for('admin_dashboard') }}">Admin</a>
+            {% endif %}
+            <a href="{{ url_for('wishlist') }}">Wishlist</a>
+            <a href="{{ url_for('loyalty') }}">Loyalty</a>
+            <a href="{{ url_for('recently_viewed') }}">History</a>
+            <a href="{{ url_for('my_orders') }}">My Orders</a>
+            <a href="{{ url_for('cart') }}">Cart</a>
+            <a href="{{ url_for('logout') }}">Logout</a>
+            {% else %}
+            <a href="{{ url_for('login') }}">Login</a>
+            <a href="{{ url_for('register') }}">Register</a>
+            {% endif %}
+            <button id="theme-toggle" class="btn btn-secondary btn-icon" title="Toggle Dark Mode"
+                style="margin-left: 1rem;">
+                <svg id="moon-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                </svg>
+                <svg id="sun-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                    style="display: none;">
+                    <circle cx="12" cy="12" r="5"></circle>
+                    <line x1="12" y1="1" x2="12" y2="3"></line>
+                    <line x1="12" y1="21" x2="12" y2="23"></line>
+                    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                    <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                    <line x1="1" y1="12" x2="3" y2="12"></line>
+                    <line x1="21" y1="12" x2="23" y2="12"></line>
+                    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                    <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                </svg>
+            </button>
+        </div>
+    </nav>
+
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        {% for category, message in messages %}
+        <div class="alert alert-{{ category }}">{{ message }}</div>
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </div>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>SANDEEP FRESHMART</h3>
+                <p>Your daily source for fresh and organic groceries. We bring the farm to your table with quality you
+                    can trust.</p>
+            </div>
+            <div class="footer-section">
+                <h3>Quick Links</h3>
+                <a href="{{ url_for('index') }}">Home</a>
+                <a href="{{ url_for('cart') }}">Cart</a>
+                {% if not current_user.is_authenticated %}
+                <a href="{{ url_for('login') }}">Login</a>
+                {% endif %}
+            </div>
+            <div class="footer-section">
+                <h3>Contact</h3>
+                <p>Email: sandeepdonsandeep6631@gmail.com</p>
+                <p>Phone: 8667793538</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2023 SANDEEP FRESHMART. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        function showToast(message, type = 'success') {
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+
+            let icon = '';
+            if (type === 'success') {
+                icon = '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+            } else if (type === 'error') {
+                icon = '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>';
+            } else {
+                icon = '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>';
+            }
+
+            toast.innerHTML = `${icon} <span>${message}</span>`;
+            document.body.appendChild(toast);
+
+            // Remove after 3 seconds
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(100%)';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function addToCart(productId) {
+            fetch(`/add_to_cart/${productId}`)
+                .then(response => {
+                    if (response.redirected) {
+                        window.location.href = response.url;
+                        return;
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    if (data && data.status === 'ok') {
+                        showToast('Added to cart!', 'success');
+                    } else if (data && data.status === 'error') {
+                        showToast(data.message, 'error');
+                    }
+                })
+                .catch(err => {
+                    console.error(err);
+                    showToast('Something went wrong', 'error');
+                });
+        }
+
+
+        // Dark Mode Logic
+        const toggleBtn = document.getElementById('theme-toggle');
+        const moonIcon = document.getElementById('moon-icon');
+        const sunIcon = document.getElementById('sun-icon');
+        const html = document.documentElement;
+
+        // Check local storage
+        if (localStorage.getItem('theme') === 'dark') {
+            html.setAttribute('data-theme', 'dark');
+            moonIcon.style.display = 'none';
+            sunIcon.style.display = 'block';
+        }
+
+        toggleBtn.addEventListener('click', () => {
+            if (html.getAttribute('data-theme') === 'dark') {
+                html.removeAttribute('data-theme');
+                localStorage.setItem('theme', 'light');
+                moonIcon.style.display = 'block';
+                sunIcon.style.display = 'none';
+            } else {
+                html.setAttribute('data-theme', 'dark');
+                localStorage.setItem('theme', 'dark');
+                moonIcon.style.display = 'none';
+                sunIcon.style.display = 'block';
+            }
+        });
+
+
+        // Real-Time Search Logic
+        const searchInput = document.getElementById('searchInput');
+        const suggestionsBox = document.getElementById('searchSuggestions');
+
+        searchInput.addEventListener('input', function () {
+            const query = this.value;
+            if (query.length < 2) {
+                suggestionsBox.style.display = 'none';
+                return;
+            }
+
+            fetch(`/search_suggestions?q=${query}`)
+                .then(res => res.json())
+                .then(data => {
+                    suggestionsBox.innerHTML = '';
+                    if (data.length > 0) {
+                        data.forEach(item => {
+                            const div = document.createElement('div');
+                            div.className = 'suggestion-item';
+                            div.innerHTML = `
+                                <img src="${item.image}" alt="${item.name}">
+                                <div>
+                                    <div class="suggestion-name">${item.name}</div>
+                                    <div class="suggestion-price">₹${item.price}</div>
+                                </div>
+                            `;
+                            div.onclick = () => window.location.href = `/product/${item.id}`;
+                            suggestionsBox.appendChild(div);
+                        });
+                        suggestionsBox.style.display = 'block';
+                    } else {
+                        suggestionsBox.style.display = 'none';
+                    }
+                });
+        });
+
+        // 🎤 VOICE COMMAND LOGIC
+        const voiceBtn = document.getElementById('voiceBtn');
+        if ('webkitSpeechRecognition' in window) {
+            const recognition = new webkitSpeechRecognition();
+            recognition.continuous = false;
+            recognition.lang = 'en-US';
+
+            voiceBtn.onclick = () => {
+                recognition.start();
+                voiceBtn.style.color = 'var(--primary-color)';
+                showToast("Listening...", "info");
+            };
+
+            recognition.onresult = (event) => {
+                voiceBtn.style.color = 'var(--text-light)';
+                const transcript = event.results[0][0].transcript;
+                console.log("Voice Command:", transcript);
+
+                // Send to backend for processing
+                fetch(`/voice_command?text=${encodeURIComponent(transcript)}`)
+                    .then(res => res.json())
+                    .then(data => {
+                        if (data.action === 'search') {
+                            searchInput.value = data.query;
+                            searchInput.dispatchEvent(new Event('input'));
+                            showToast(`Searching for "${data.query}"`, 'info');
+                        } else if (data.action === 'add_to_cart') {
+                            showToast(data.message, data.status);
+                        } else {
+                            showToast("Command not understood", "error");
+                        }
+                    });
+            };
+
+            recognition.onerror = () => {
+                voiceBtn.style.color = 'var(--text-light)';
+            };
+        } else {
+            const voiceBtn = document.getElementById('voiceBtn');
+            if (voiceBtn) voiceBtn.style.display = 'none';
+        }
+
+        // 🌊 LUX SCROLL (Momentum Scrolling)
+        // This adds that "expensive website" feel by smoothing out the scroll steps
+        class LuxScroll {
+            constructor() {
+                this.scrollY = 0;
+                this.targetY = 0;
+                this.speed = 0.08; // Lower = smoother/heavier
+                this.isScrolling = false;
+
+                // Only init on desktop/non-touch for performance
+                if (!window.matchMedia("(pointer: coarse)").matches) {
+                    this.init();
+                }
+            }
+
+            init() {
+                // Set body height to enable native scrollbar dimension
+                // But we will override the actual scroll position
+                this.targetY = window.scrollY;
+                this.scrollY = window.scrollY;
+
+                window.addEventListener('scroll', () => {
+                    this.targetY = window.scrollY;
+                    if (!this.isScrolling) {
+                        this.isScrolling = true;
+                        this.animate();
+                    }
+                });
+            }
+
+            animate() {
+                // The "Butter" Math: Linear Interpolation
+                this.scrollY += (this.targetY - this.scrollY) * this.speed;
+
+                // If close enough, snap to target
+                if (Math.abs(this.targetY - this.scrollY) < 0.5) {
+                    this.scrollY = this.targetY;
+                    this.isScrolling = false;
+                    return; // Stop loop
+                }
+
+                // This is a simplified version. A true virtual scroll hijacks the body transform.
+                // For this project, we are keeping native scroll for reliability but adding the 'feeling' via CSS.
+                // The Physics Tilt engine above actually handles the visuals!
+
+                requestAnimationFrame(this.animate.bind(this));
+            }
+        }
+
+        // Initialize Lux Scroll (Visual Only to avoid conflicts)
+        new LuxScroll();
+
+        // Simpler Ultra-Smooth Anchor Clicking & Wheel handling
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+
+        // Add "Magnetic" effect to buttons
+        const magneticBtns = document.querySelectorAll('.btn, .nav-links a');
+        magneticBtns.forEach(btn => {
+            btn.addEventListener('mousemove', function (e) {
+                const rect = this.getBoundingClientRect();
+                const x = e.clientX - rect.left - rect.width / 2;
+                const y = e.clientY - rect.top - rect.height / 2;
+                this.style.transform = `translate(${x * 0.15}px, ${y * 0.15}px)`;
+            });
+            btn.addEventListener('mouseleave', function () {
+                this.style.transform = 'translate(0, 0)';
+                // Let CSS transition handle return
+            });
+        });
+
+
+
+        document.addEventListener('click', function (e) {
+            if (e.target !== searchInput && e.target !== suggestionsBox) {
+                suggestionsBox.style.display = 'none';
+            }
+        });
+
+        // MAX LEVEL: HOLOGRAPHIC 3D TILT & SPOTLIGHT
+        // Transforms static elements into physical 3D objects
+        const tiltElements = document.querySelectorAll('.product-card, .auth-card, .stat-card');
+
+        tiltElements.forEach(el => {
+            let bounds;
+
+            // Lerp function for smoothness (0.1 = very slippery/heavy, 1 = instant)
+            const lerp = (start, end, amt) => (1 - amt) * start + amt * end;
+
+            let currentX = 0;
+            let currentY = 0;
+            let targetX = 0;
+            let targetY = 0;
+
+            el.addEventListener('mouseenter', () => {
+                bounds = el.getBoundingClientRect();
+                el.style.transition = 'none'; // Disable CSS transition for JS physics
+            });
+
+            el.addEventListener('mousemove', (e) => {
+                const x = e.clientX - bounds.left;
+                const y = e.clientY - bounds.top;
+
+                // Calculate Rotation Targets
+                const rotateX = ((y - bounds.height / 2) / 20) * -1;
+                const rotateY = (x - bounds.width / 2) / 20;
+
+                targetX = rotateX;
+                targetY = rotateY;
+
+                // Spotlight Variables
+                el.style.setProperty('--x', `${x}px`);
+                el.style.setProperty('--y', `${y}px`);
+            });
+
+            el.addEventListener('mouseleave', () => {
+                el.style.transition = 'transform 0.6s cubic-bezier(0.23, 1, 0.32, 1)';
+                el.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
+                targetX = 0;
+                targetY = 0;
+            });
+
+            // Render Loop for Silky Smoothness
+            const animate = () => {
+                if (Math.abs(targetX - currentX) > 0.01 || Math.abs(targetY - currentY) > 0.01) {
+                    currentX = lerp(currentX, targetX, 0.1); // Smooth delay
+                    currentY = lerp(currentY, targetY, 0.1);
+                    el.style.transform = `perspective(1000px) rotateX(${currentX}deg) rotateY(${currentY}deg) scale3d(1.02, 1.02, 1.02)`;
+                }
+                requestAnimationFrame(animate);
+            };
+            animate();
+        });
+
+        document.addEventListener("DOMContentLoaded", () => {
+            const observerOptions = {
+                root: null,
+                rootMargin: '0px',
+                threshold: 0.1
+            };
+
+            const observer = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('active');
+                        observer.unobserve(entry.target); // Only animate once
+                    }
+                });
+            }, observerOptions);
+
+            const revealElements = document.querySelectorAll('.product-card, .section-title, .hero-banner, .footer-section');
+            revealElements.forEach(el => {
+                el.classList.add('reveal');
+                observer.observe(el);
+            });
+        });
+    </script>
+
+
+
+    <script>
+        // ⚖️ FEATURE 2: COMPARE PRODUCT
+        async function addToCompare(productId) {
+            try {
+                const response = await fetch(`/compare/add/${productId}`);
+                const data = await response.json();
+
+                if (data.status === 'success') {
+                    showToast(data.message, 'success');
+                } else if (data.status === 'info') {
+                    showToast(data.message, 'info');
+                } else {
+                    showToast(data.message, 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showToast('Failed to add to comparison', 'error');
+            }
+        }
+
+        // 🚀 FEATURE 1: MAGIC FLIGHT TO CART
+        function flyToCart(btn, imageSrc) {
+            const card = btn.closest('.product-card');
+            const img = card.querySelector('.product-image');
+            const cartIcon = document.querySelector('.navbar .fa-shopping-cart');
+
+            if (!img || !cartIcon) return;
+
+            // Clone Image
+            const flyingImg = img.cloneNode();
+            flyingImg.classList.add('flying-img');
+
+            const startRect = img.getBoundingClientRect();
+            const endRect = cartIcon.getBoundingClientRect();
+
+            // Set Initial Position
+            flyingImg.style.top = `${startRect.top}px`;
+            flyingImg.style.left = `${startRect.left}px`;
+            flyingImg.style.width = `${startRect.width}px`;
+            flyingImg.style.height = `${startRect.height}px`;
+
+            document.body.appendChild(flyingImg);
+
+            // Force Reflow
+            void flyingImg.offsetWidth;
+
+            // Animate
+            flyingImg.style.top = `${endRect.top + 10}px`;
+            flyingImg.style.left = `${endRect.left + 10}px`;
+            flyingImg.style.width = '20px';
+            flyingImg.style.height = '20px';
+            flyingImg.style.opacity = '0';
+
+            setTimeout(() => {
+                flyingImg.remove();
+                // Pulse Cart Icon
+                cartIcon.style.transform = 'scale(1.4)';
+                setTimeout(() => cartIcon.style.transform = 'scale(1)', 200);
+            }, 800);
+        }
+
+
+
+        // Overwrite standard addToCart to include Flight
+        const originalAddToCart = window.addToCart;
+        window.addToCart = function (productId, btn) {
+            // Trigger Visual
+            flyToCart(btn);
+            // Call original logic
+            if (originalAddToCart) originalAddToCart(productId);
+            // Fallback fetch if not defined
+            else {
+                fetch(`/add_to_cart/${productId}`, { method: 'POST' })
+                    .then(res => res.json())
+                    .then(data => {
+                        showToast(data.message, data.status);
+                        updateCartCount(data.cart_count);
+                    });
+            }
+        };
+    </script>
+
+</body>
+
+</html>

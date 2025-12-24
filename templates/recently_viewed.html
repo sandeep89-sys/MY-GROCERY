@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="container">
+    <div style="margin-bottom: 2rem;">
+        <h1>👁️ Recently Viewed</h1>
+        <p style="color: var(--text-light);">Products you've checked out lately.</p>
+    </div>
+
+    {% if products %}
+    <div class="product-grid">
+        {% for p in products %}
+        <div class="product-card">
+            <div class="product-image-wrapper">
+                <a href="{{ url_for('product_detail', product_id=p.id) }}">
+                    <img src="{{ p.image_url }}" class="product-image"
+                        onerror="this.src='https://via.placeholder.com/300x200.png?text=No+Image'" alt="{{ p.name }}">
+                </a>
+            </div>
+            <div class="product-details">
+                <div class="product-category">{{ p.category }}</div>
+                <h3 class="product-title">
+                    <a href="{{ url_for('product_detail', product_id=p.id) }}"
+                        style="text-decoration: none; color: inherit;">{{ p.name }}</a>
+                </h3>
+                <div class="product-price">₹{{ p.price }}</div>
+
+                <div class="product-actions">
+                    <button onclick="addToCart({{ p.id }})" class="btn w-full">Add to Cart</button>
+                    <a href="{{ url_for('product_detail', product_id=p.id) }}" class="btn btn-secondary btn-icon"
+                        title="View Details">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                            <circle cx="12" cy="12" r="3"></circle>
+                        </svg>
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div style="text-align: center; padding: 4rem 2rem;">
+        <div style="font-size: 4rem; margin-bottom: 1.5rem; opacity: 0.5;">👁️</div>
+        <h2>No history yet</h2>
+        <p style="color: var(--text-light); margin-bottom: 2rem;">You haven't viewed any products yet.</p>
+        <a href="{{ url_for('index') }}" class="btn">Start Browsing</a>
+    </div>
+    {% endif %}
+</div>
+
+{% endblock %}

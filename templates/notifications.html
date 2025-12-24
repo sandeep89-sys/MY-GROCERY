@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold"><i class="fas fa-bell me-2"></i>Notifications</h2>
+        {% if notifications %}
+        <a href="{{ url_for('clear_notifications') }}" class="btn btn-outline-secondary btn-sm">
+            Clear All
+        </a>
+        {% endif %}
+    </div>
+
+    {% if not notifications %}
+    <div class="text-center py-5 glass-panel">
+        <i class="fas fa-bell-slash fa-4x text-muted mb-3"></i>
+        <h3 class="text-muted">No notifications</h3>
+        <p class="mb-4 text-muted">You're all caught up!</p>
+        <a href="{{ url_for('index') }}" class="btn btn-primary btn-lg rounded-pill">Back to Home</a>
+    </div>
+    {% else %}
+
+    <div class="list-group glass-panel" style="overflow: hidden;">
+        {% for n in notifications %}
+        <div class="list-group-item p-4 d-flex gap-3 align-items-start {% if not n.is_read %}bg-light-accent{% endif %}"
+            style="border-left: 5px solid {% if n.type == 'success' %}var(--success-color){% elif n.type == 'warning' %}var(--warning-color){% else %}var(--primary-color){% endif %}; border-bottom: 1px solid var(--card-border);">
+
+            <div class="mt-1">
+                {% if n.type == 'success' %}
+                <i class="fas fa-check-circle text-success fa-lg"></i>
+                {% elif n.type == 'warning' %}
+                <i class="fas fa-exclamation-triangle text-warning fa-lg"></i>
+                {% else %}
+                <i class="fas fa-info-circle text-primary fa-lg"></i>
+                {% endif %}
+            </div>
+
+            <div class="flex-grow-1">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h5 class="mb-1 fw-bold text-color">{{ n.message }}</h5>
+                    <small class="text-muted">{{ n.created_at.strftime('%h %d, %H:%M') }}</small>
+                </div>
+
+                {% if n.link %}
+                <a href="{{ n.link }}" class="btn btn-sm btn-link ps-0 mt-2">View Details &rarr;</a>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>
+
+<style>
+    .bg-light-accent {
+        background-color: rgba(var(--primary-rgb), 0.05);
+    }
+</style>
+{% endblock %}

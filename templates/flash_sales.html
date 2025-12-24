@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="container">
+    <div class="flash-sales-header" style="text-align: center; margin-bottom: 3rem;">
+        <h1 style="font-size: 3.5rem; font-weight: 800; margin-bottom: 0.5rem;">⚡ Flash Sales</h1>
+        <p style="font-size: 1.2rem; color: var(--text-light);">Limited time offers - Grab them before they're gone!</p>
+    </div>
+
+    {% if products %}
+    <div class="product-grid">
+        {% for product in products %}
+        <div class="product-card flash-sale-card" style="position: relative; overflow: visible;">
+            <div class="flash-badge"
+                style="position: absolute; top: 10px; right: 10px; background: linear-gradient(135deg, #ef4444, #dc2626); color: white; padding: 0.5rem 1rem; border-radius: 20px; font-weight: 700; font-size: 0.85rem; z-index: 10; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);">
+                ⚡ FLASH SALE
+            </div>
+
+            <div class="product-image-wrapper">
+                <a href="{{ url_for('product_detail', product_id=product.id) }}">
+                    <img src="{{ product.image_url }}" class="product-image"
+                        onerror="this.src='https://via.placeholder.com/300x200.png?text=No+Image'"
+                        alt="{{ product.name }}">
+                </a>
+            </div>
+
+            <div class="product-details">
+                <div class="product-category">{{ product.category }}</div>
+                <h3 class="product-title">
+                    <a href="{{ url_for('product_detail', product_id=product.id) }}"
+                        style="text-decoration: none; color: inherit;">{{ product.name }}</a>
+                </h3>
+
+                <div style="margin-bottom: 1rem;">
+                    <div style="display: flex; align-items: center; gap: 0.75rem;">
+                        <span class="product-price" style="font-size: 1.75rem;">₹{{ product.flash_sale_price }}</span>
+                        <span style="text-decoration: line-through; color: var(--text-light); font-size: 1.1rem;">₹{{
+                            product.price }}</span>
+                        <span
+                            style="background: #16a34a; color: white; padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.85rem; font-weight: 700;">
+                            {{ ((product.price - product.flash_sale_price) / product.price * 100) | int }}% OFF
+                        </span>
+                    </div>
+                </div>
+
+                <div class="countdown-timer" data-end-time="{{ product.flash_sale_end.isoformat() }}"
+                    style="background: rgba(239, 68, 68, 0.1); padding: 0.75rem; border-radius: 8px; margin-bottom: 1rem; text-align: center;">
+                    <div style="font-size: 0.85rem; color: var(--text-light); margin-bottom: 0.25rem;">Ends in:</div>
+                    <div class="timer-display"
+                        style="font-size: 1.25rem; font-weight: 700; color: #ef4444; font-family: monospace;">
+                        Loading...
+                    </div>
+                </div>
+
+                <div class="product-actions">
+                    <button onclick="addToCart({{ product.id }})" class="btn w-full">Add to Cart</button>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="cart-empty" style="text-align: center; padding: 4rem 2rem;">
+        <div style="font-size: 5rem; margin-bottom: 1.5rem;">⚡</div>
+        <h2 style="margin-bottom: 1rem;">No Active Flash Sales</h2>
+        <p style="color: var(--text-light); margin-bottom: 2rem;">Check back soon for amazing deals!</p>
+        <a href="{{ url_for('index') }}" class="btn">Browse All Products</a>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+    // Countdown timer logic
+    function updateCountdowns() {
+        const timers = document.querySelectorAll('.countdown-timer');
+
+        timers.forEach(timer => {
+            const endTime = new Date(timer.dataset.endTime);
+            const now = new Date();
+            const diff = endTime - now;
+
+            if (diff <= 0) {
+                timer.querySelector('.timer-display').textContent = 'EXPIRED';
+                timer.style.background = 'rgba(107, 114, 128, 0.1)';
+                timer.querySelector('.timer-display').style.color = 'var(--text-light)';
+                return;
+            }
+
+            const hours = Math.floor(diff / (1000 * 60 * 60));
+            const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+            timer.querySelector('.timer-display').textContent =
+                `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        });
+    }
+
+    // Update every second
+    updateCountdowns();
+    setInterval(updateCountdowns, 1000);
+</script>
+
+<style>
+    .flash-sale-card {
+        animation: pulse-glow 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse-glow {
+
+        0%,
+        100% {
+            box-shadow: 0 0 20px rgba(239, 68, 68, 0.3);
+        }
+
+        50% {
+            box-shadow: 0 0 30px rgba(239, 68, 68, 0.5);
+        }
+    }
+</style>
+
+{% endblock %}

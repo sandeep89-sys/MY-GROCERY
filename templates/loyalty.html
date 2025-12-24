@@ -1,0 +1,259 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="loyalty-dashboard">
+    <div class="loyalty-header">
+        <div class="loyalty-card {{ tier.lower() }}-tier">
+            <div class="tier-badge">{{ tier }} Member</div>
+            <div class="points-display">
+                <span class="points-label">Current Balance</span>
+                <span class="points-value">{{ current_user.loyalty_points }}</span>
+                <span class="points-unit">Points</span>
+            </div>
+            <div class="card-footer">
+                <span>{{ current_user.username }}</span>
+                <span>Earn 10 pts per ₹100 spent</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="loyalty-content">
+        <section class="rewards-section">
+            <h2>🎁 Redeem Rewards</h2>
+            <div class="rewards-grid">
+                <!-- Reward Card 1 -->
+                <div class="reward-card">
+                    <div class="reward-icon">🎟️</div>
+                    <h3>5% Off Coupon</h3>
+                    <p>Get a flat 5% discount on your next order.</p>
+                    <div class="reward-cost">100 Points</div>
+                    <form action="{{ url_for('redeem_points') }}" method="POST">
+                        <input type="hidden" name="points" value="100">
+                        <button type="submit" class="btn btn-outline" {% if current_user.loyalty_points < 100
+                            %}disabled{% endif %}>
+                            Redeem
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Reward Card 2 -->
+                <div class="reward-card highlight">
+                    <div class="reward-icon">🎟️</div>
+                    <h3>10% Off Coupon</h3>
+                    <p>Get a flat 10% discount on your next order.</p>
+                    <div class="reward-cost">500 Points</div>
+                    <form action="{{ url_for('redeem_points') }}" method="POST">
+                        <input type="hidden" name="points" value="500">
+                        <button type="submit" class="btn" {% if current_user.loyalty_points < 500 %}disabled{% endif %}>
+                            Redeem
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Reward Card 3 -->
+                <div class="reward-card">
+                    <div class="reward-icon">💎</div>
+                    <h3>20% Off Coupon</h3>
+                    <p>Get a massive 20% discount on your next order.</p>
+                    <div class="reward-cost">1000 Points</div>
+                    <form action="{{ url_for('redeem_points') }}" method="POST">
+                        <input type="hidden" name="points" value="1000">
+                        <button type="submit" class="btn btn-outline" {% if current_user.loyalty_points < 1000
+                            %}disabled{% endif %}>
+                            Redeem
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <section class="history-section">
+            <h2>📜 Points History</h2>
+            <div class="history-list">
+                {% if transactions %}
+                {% for trans in transactions %}
+                <div class="history-item">
+                    <div class="history-info">
+                        <div class="history-desc">{{ trans.description }}</div>
+                        <div class="history-date">{{ trans.created_at.strftime('%B %d, %Y') }}</div>
+                    </div>
+                    <div class="history-points {% if trans.points > 0 %}positive{% else %}negative{% endif %}">
+                        {% if trans.points > 0 %}+{% endif %}{{ trans.points }}
+                    </div>
+                </div>
+                {% endfor %}
+                {% else %}
+                <p class="text-light">No point history yet. Start shopping!</p>
+                {% endif %}
+            </div>
+        </section>
+    </div>
+</div>
+
+<style>
+    .loyalty-dashboard {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 2rem 0;
+    }
+
+    .loyalty-header {
+        margin-bottom: 3rem;
+        display: flex;
+        justify-content: center;
+    }
+
+    .loyalty-card {
+        background: linear-gradient(135deg, #1f2937, #111827);
+        color: white;
+        padding: 2rem;
+        border-radius: 20px;
+        width: 100%;
+        max-width: 500px;
+        position: relative;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        overflow: hidden;
+    }
+
+    .loyalty-card.bronze-tier {
+        background: linear-gradient(135deg, #78350f, #451a03);
+    }
+
+    .loyalty-card.silver-tier {
+        background: linear-gradient(135deg, #4b5563, #374151);
+    }
+
+    .loyalty-card.gold-tier {
+        background: linear-gradient(135deg, #b45309, #78350f);
+    }
+
+    .tier-badge {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        background: rgba(255, 255, 255, 0.2);
+        padding: 0.25rem 0.75rem;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .points-display {
+        text-align: center;
+        margin: 2rem 0;
+    }
+
+    .points-value {
+        display: block;
+        font-size: 4rem;
+        font-weight: 800;
+        line-height: 1;
+        margin: 0.5rem 0;
+    }
+
+    .points-label {
+        color: rgba(255, 255, 255, 0.7);
+        text-transform: uppercase;
+        font-size: 0.85rem;
+        letter-spacing: 1px;
+    }
+
+    .card-footer {
+        display: flex;
+        justify-content: space-between;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        padding-top: 1rem;
+        font-size: 0.9rem;
+        color: rgba(255, 255, 255, 0.8);
+    }
+
+    .rewards-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 3rem;
+    }
+
+    .reward-card {
+        background: white;
+        padding: 2rem;
+        border-radius: 12px;
+        text-align: center;
+        border: 1px solid var(--border-color);
+        transition: transform 0.2s;
+    }
+
+    [data-theme="dark"] .reward-card {
+        background: var(--bg-secondary);
+    }
+
+    .reward-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 15px rgba(0, 0, 0, 0.05);
+    }
+
+    .reward-card.highlight {
+        border: 2px solid var(--primary-color);
+        background: rgba(37, 99, 235, 0.02);
+    }
+
+    .reward-icon {
+        font-size: 2.5rem;
+        margin-bottom: 1rem;
+    }
+
+    .reward-cost {
+        font-weight: 700;
+        color: var(--primary-color);
+        margin: 1rem 0;
+        font-size: 1.1rem;
+    }
+
+    .history-section {
+        background: white;
+        padding: 2rem;
+        border-radius: 12px;
+        border: 1px solid var(--border-color);
+    }
+
+    [data-theme="dark"] .history-section {
+        background: var(--bg-secondary);
+    }
+
+    .history-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1rem 0;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .history-item:last-child {
+        border-bottom: none;
+    }
+
+    .history-desc {
+        font-weight: 500;
+        margin-bottom: 0.25rem;
+    }
+
+    .history-date {
+        font-size: 0.85rem;
+        color: var(--text-light);
+    }
+
+    .history-points {
+        font-weight: 700;
+    }
+
+    .history-points.positive {
+        color: #16a34a;
+    }
+
+    .history-points.negative {
+        color: #ef4444;
+    }
+</style>
+
+{% endblock %}
